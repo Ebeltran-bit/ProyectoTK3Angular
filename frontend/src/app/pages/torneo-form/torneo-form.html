@@ -21,7 +21,7 @@
 
       <fieldset>
         <legend>Participantes ({{ seleccionados().size }} seleccionados)</legend>
-        <p class="ayuda">Solo aparecen los participantes activos.</p>
+        <p class="ayuda">Los participantes inactivos aparecen al final y no se pueden elegir.</p>
         <div class="acciones-seleccion">
           <button type="button" (click)="seleccionarTodos()">Todos</button>
           <button type="button" (click)="ninguno()">Ninguno</button>
@@ -31,6 +31,7 @@
             <input
               type="checkbox"
               [checked]="seleccionados().has(p.id)"
+              [disabled]="bloqueado(p)"
               (change)="alternar(p.id)"
             />
             <app-icono-usuario [icono]="iconoDe(p)" [nombre]="p.nick" [tam]="36" />
@@ -39,11 +40,14 @@
               <span class="tu">tú</span>
             }
             @if (!p.activo) {
-              <span>(inactivo: quítalo del torneo)</span>
+              <span class="estado">Inactivo</span>
+              @if (seleccionados().has(p.id)) {
+                <span>(quítalo del torneo)</span>
+              }
             }
           </label>
         } @empty {
-          <p>No hay participantes activos. Crea o activa alguno primero.</p>
+          <p>No hay participantes. Crea alguno primero.</p>
         }
       </fieldset>
       @if (intentado() && !suficientes()) {

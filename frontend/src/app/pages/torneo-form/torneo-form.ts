@@ -29,7 +29,7 @@ export class TorneoForm implements OnInit {
 
   protected readonly idEditando = signal<number | null>(null);
   protected readonly nombre = signal('');
-  /** Participantes que se pueden elegir: los activos (y, al editar, los ya inscritos). */
+  /** Todos los participantes; los inactivos se ven pero no se pueden marcar (ver bloqueado). */
   protected readonly disponibles = signal<Participante[]>([]);
   protected readonly seleccionados = signal(new Set<number>());
   protected readonly cargando = signal(true);
@@ -45,18 +45,16 @@ export class TorneoForm implements OnInit {
     this.idEditando.set(id ? Number(id) : null);
 
     forkJoin({
-      activos: this.participantes.listar(true),
+      todos: this.participantes.listar(),
       torneo: id ? this.torneos.obtener(Number(id)) : of(null),
     }).subscribe({
-      next: ({ activos, torneo }) => {
-        let lista = activos;
+      next: ({ todos, torneo }) => {
         if (torneo) {
           this.nombre.set(torneo.nombre);
           this.seleccionados.set(new Set(torneo.participantes.map((p) => p.id)));
-          // Un inscrito que se desactivó después sigue apareciendo para poder quitarlo
-          const extra = torneo.participantes.filter((p) => !activos.some((a) => a.id === p.id));
-          lista = [...activos, ...extra];
         }
+        // Activos primero, así los inactivos (que no se pueden elegir) quedan al final
+        const lista = [...todos.filter((p) => p.activo), ...todos.filter((p) => !p.activo)];
         this.disponibles.set(this.conmigoPrimero(lista));
         this.cargando.set(false);
       },
@@ -76,6 +74,15 @@ export class TorneoForm implements OnInit {
   /** Para marcar «(tú)» junto a mi participante. */
   protected esMio(p: Participante): boolean {
     return p.id === this.auth.usuario()?.id_participante;
+  }
+
+  /**
+   * Un inactivo no se puede marcar. Si ya estaba inscrito (se desactivó después de
+   * apuntarlo) sí se puede desmarcar, para quitarlo del torneo.
+   * El backend lo vuelve a comprobar al guardar: esto solo evita el error.
+   */
+  protected bloqueado(p: Participante): boolean {
+    return !p.activo && !this.seleccionados().has(p.id);
   }
 
   alternar(id: number): void {

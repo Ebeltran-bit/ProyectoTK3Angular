@@ -61,6 +61,10 @@ fieldset > .acciones-seleccion {
 .opcion.inactivo {
   opacity: 0.6;
 }
+/* Un inactivo no se puede elegir: el cursor lo avisa antes de hacer clic */
+.opcion:has(input:disabled) {
+  cursor: not-allowed;
+}
 .acciones-seleccion,
 .acciones {
   display: flex;

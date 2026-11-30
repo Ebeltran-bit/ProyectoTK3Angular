@@ -195,7 +195,7 @@ con entre 2 y 32 participantes (nadie repetido, número correcto de BYE, posicio
 emparejamiento de las rondas siguientes y torneos completos simulados de 2 a 16 participantes hasta el
 campeón (número de rondas correcto, nadie pierde dos veces), el cifrado de contraseñas y las reglas de
 registro y sesión, y las estadísticas de la fase 4 (los BYE y los combates pendientes no cuentan, salen
-los inactivos y los participantes sin combates), el cálculo de la puntuación del duelo en el backend y los
+los inactivos y los participantes sin combates), que un inactivo no se puede inscribir en un torneo, el cálculo de la puntuación del duelo en el backend y los
 récords por canción, y los duelos del torneo (nivel según la ronda con 2 a 32 participantes, canción al
 azar del nivel, nadie juega dos veces, solo juega el usuario de ese participante, la IA respeta sus
 porcentajes, la IA toca sola por los bots y nunca por las personas, desempates de R5, empate total que
@@ -231,6 +231,8 @@ antes de programarlas.
 - Mientras está en preparación se pueden cambiar nombre y participantes; al generar el cuadro ya no.
   El cuadro no se puede volver a sortear y los torneos no se borran.
 - Solo se inscriben participantes activos. Si un inscrito se desactiva después, puede seguir en el torneo.
+  En la pantalla de crear o editar un torneo los inactivos se ven al final, con la etiqueta «Inactivo» y la
+  casilla bloqueada (petición de Eva, 30/11/2026); la API lo vuelve a comprobar al guardar.
 - El sorteo se hace en el backend (`servicios/cuadro.py`). El tamaño del cuadro es la siguiente potencia
   de 2; los huecos que sobran son BYE y se reparten al azar en la primera ronda.
 - Un BYE se guarda como un combate con un solo participante, ya resuelto: ese participante pasa directo.
